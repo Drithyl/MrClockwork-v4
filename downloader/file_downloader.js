@@ -125,9 +125,10 @@ async function _generateExtractPath(zipfile, gameType) {
         }
 
         // Dom6 stores every map in their own map folder inside of the general maps folder.
-        // Check for this folder's existence with the same name as the .d6m file, and create it if it doesn't exist.
+        // Check for this folder's existence with the same name as the base .d6m/.map file, and create it if it doesn't exist.
         else if (asserter.isDom6GameType(gameType) === true) {
-            extractPath = path.resolve(getDominionsMapsPath(gameType), path.parse(zipfile.keyFileName).name);
+            const baseMapName = path.parse(zipfile.keyFileName).name.replace(/_(?:plane|layer)\d+$/i, "");
+            extractPath = path.resolve(getDominionsMapsPath(gameType), baseMapName);
 
             if (fs.existsSync(extractPath) === false)
                 await fsp.mkdir(extractPath);

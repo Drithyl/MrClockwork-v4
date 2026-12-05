@@ -33,30 +33,43 @@ module.exports = class Zipfile {
     
             await unzip.walkZipfile(this.zipfile, (entry, i, breakOutOfLoopFn) =>
             {
-                if (path.extname(entry.fileName) === ".d6m") {
+                const ext = path.extname(entry.fileName);
+                const isPlaneOrLayerFile = /_(?:plane|layer)\d+\.(?:d6m|map)$/i.test(entry.fileName);
+
+                if (ext === ".d6m") {
                     this.containsDom6Map = true;
                     this.containsMap = true;
-                    this.keyFileName = entry.fileName;
 
                     if (whitespaceRegex.test(entry.fileName) === true) {
                         this.keyFileContainsWhitespace = true;
                     }
 
-                    breakOutOfLoopFn();
+                    if (!isPlaneOrLayerFile || !this.keyFileName) {
+                        this.keyFileName = entry.fileName;
+                    }
+
+                    if (!isPlaneOrLayerFile) {
+                        breakOutOfLoopFn();
+                    }
                 }
 
-                else if (path.extname(entry.fileName) === ".map") {
+                else if (ext === ".map") {
                     this.containsMap = true;
-                    this.keyFileName = entry.fileName;
 
                     if (whitespaceRegex.test(entry.fileName) === true) {
                         this.keyFileContainsWhitespace = true;
                     }
 
-                    breakOutOfLoopFn();
+                    if (!isPlaneOrLayerFile || !this.keyFileName) {
+                        this.keyFileName = entry.fileName;
+                    }
+
+                    if (!isPlaneOrLayerFile) {
+                        breakOutOfLoopFn();
+                    }
                 }
 
-                else if (path.extname(entry.fileName) === ".dm") {
+                else if (ext === ".dm") {
                     this.containsMod = true;
                     this.keyFileName = entry.fileName;
 
